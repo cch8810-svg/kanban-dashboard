@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公關自媒體業務進度 - 後台管理系統</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    /* 前台展示樣式 */
+    .frontend-mode {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .frontend-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      color: #333;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .frontend-header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+
+    #toggleModeBtn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.5rem 1rem;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s ease;
+    }
+
+    #toggleModeBtn:hover {
+      background: #0056b3;
+    }
+
+    #statsBar {
+      display: flex;
+      justify-content: space-around;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      margin-top: 1rem;
+    }
+
+    #statsBar .stat {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #333;
+    }
+
+    #statsBar .stat span {
+      display: block;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #007bff;
+    }
+
+    /* 登入頁面 */
+    #loginContainer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    #loginBox {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    #loginBox h2 {
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    #passwordInput {
+      width: calc(100% - 20px);
+      padding: 12px 10px;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    #loginBtn {
+      width: 100%;
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.3s ease;
+    }
+
+    #loginBtn:hover {
+      background: #0056b3;
+    }
+
+    #errorMessage {
+      color: #e74c3c;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    /* 管理員介面 */
+    #adminContainer {
+      padding: 20px;
+    }
+
+    .kanban-board {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      overflow-x: auto;
+      padding-bottom: 20px;
+    }
+
+    .kanban-section {
+      flex: 1;
+      min-width: 300px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .section-header h2 {
+      font-size: 1.2rem;
+      color: #333;
+    }
+
+    .add-btn {
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .add-btn:hover {
+      background: #218838;
+    }
+
+    .card-container {
+      min-height: 50px;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      transition: background-color 0.3s ease;
+    }
+
+    .card {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 10px;
+      position: relative;
+      cursor: grab;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card.dragging {
+      opacity: 0.5;
+      transform: scale(0.95);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 5px;
+    }
+
+    .card-actions button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      color: #6c757d;
+      transition: color 0.2s ease;
+    }
+
+    .card-actions button:hover {
+      color: #333;
+    }
+
+    .status-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: #e74c3c;
+      color: white;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 8px 0 8px 0;
+    }
+
+    .card .highlight {
+      color: #007bff;
+      font-weight: bold;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 5px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    .in-progress {
+      border-left: 5px solid #e74c3c;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      padding: 2rem;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+
+    .close-btn {
+      color: #aaa;
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close-btn:hover,
+    .close-btn:focus {
+      color: black;
+      text-decoration: none;
+    }
+
+    .modal-content h2 {
+      margin-bottom: 1.5rem;
+      color: #333;
+      font-size: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+      color: #555;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .checkbox-group input {
+      margin-right: 10px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 1.5rem;
+    }
+
+    .modal-buttons button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .submit-btn {
+      background: #007bff;
+      color: white;
+    }
+
+    .submit-btn:hover {
+      background: #0056b3;
+    }
+
+    .cancel-btn {
+      background: #ccc;
+      color: #333;
+    }
+
+    .cancel-btn:hover {
+      background: #bbb;
+    }
+
+    /* 手機版適應 */
+    @media (max-width: 768px) {
+      .kanban-board {
+        flex-direction: column;
+        align-items: center;
+      }
+      .kanban-section {
+        width: 100%;
+        margin-bottom: 20px;
+      }
+      .card {
+        padding: 10px;
+      }
+      .frontend-header {
+        padding: 1rem;
+      }
+      .frontend-header h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginContainer">
+    <div id="loginBox">
+      <h2>公關自媒體業務進度</h2>
+      <form id="loginForm">
+        <input type="password" id="passwordInput" placeholder="請輸入管理員密碼" required>
+        <button type="submit" id="loginBtn">登入</button>
+      </form>
+      <p id="errorMessage"></p>
+    </div>
+  </div>
+
+  <div id="adminContainer">
+    <header class="frontend-header">
+      <h1>公關自媒體業務進度看板</h1>
+      <button id="toggleModeBtn">切換至前台展示</button>
+      <div id="statsBar">
+        <div class="stat">總計項目<span id="totalCount">0</span></div>
+        <div class="stat">進行中<span id="inProgressCount">0</span></div>
+        <div class="stat">已完成<span id="completedCount">0</span></div>
+      </div>
+    </header>
+
+    <main class="kanban-board">
+      <section id="section1" class="kanban-section">
+        <div class="section-header">
+          <h2>三分鐘醫學堂</h2>
+          <button class="add-btn" onclick="openAddModal('section1')">+</button>
+        </div>
+        <div class="card-container" data-section="section1"></div>
+      </section>
+
+      <section id="section2" class="kanban-section">
+        <div class="section-header">
+          <h2>問寶系列</h2>
+          <button class="add-btn" onclick="openAddModal('section2')">+</button>
+        </div>
+        <div class="card-container" data-section="section2"></div>
+      </section>
+
+      <section id="section3" class="kanban-section">
+        <div class="section-header">
+          <h2>彰基診聊室</h2>
+          <button class="add-btn" onclick="openAddModal('section3')">+</button>
+        </div>
+        <div class="card-container" data-section="section3"></div>
+      </section>
+
+      <section id="section4" class="kanban-section">
+        <div class="section-header">
+          <h2>醫師介紹</h2>
+          <button class="add-btn" onclick="openAddModal('section4')">+</button>
+        </div>
+        <div class="card-container" data-section="section4"></div>
+      </section>
+
+      <section id="section5" class="kanban-section">
+        <div class="section-header">
+          <h2>健康補給+</h2>
+          <button class="add-btn" onclick="openAddModal('section5')">+</button>
+        </div>
+        <div class="card-container" data-section="section5"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <h2 id="modalTitle">新增項目</h2>
+      <form id="editForm">
+        <div class="form-group">
+          <label for="inProgress">
+            <input type="checkbox" id="inProgress" name="inProgress"> 執行中
+          </label>
+        </div>
+        
+        <div id="form-section1" class="section-form">
+          <div class="form-group">
+            <label for="episode1">集數/標題</label>
+            <input type="text" id="episode1" name="episode" placeholder="例如: #101" required>
+          </div>
+          <div class="form-group">
+            <label for="fieldRecord1">場記</label>
+            <input type="text" id="fieldRecord1" name="fieldRecord">
+          </div>
+          <div class="form-group">
+            <label for="recording1">錄影</label>
+            <input type="text" id="recording1" name="recording">
+          </div>
+          <div class="form-group">
+            <label for="postProd1">後製</label>
+            <input type="text" id="postProd1" name="postProd">
+          </div>
+        </div>
+
+        <div id="form-section2" class="section-form" style="display: none;">
+          <div class="form-group">
+            <label for="title2">標題</label>
+            <input type="text" id="title2" name="title" placeholder="例如: 醫師問寶" required>
+          </div>
+          <div class="form-group">
+            <label for="department2">科別</label>
+            <input type="text" id="department2" name="department">
+          </div>
+          <div class="form-group">
+            <label for="doctor2">醫師</label>
+            <input type="text" id="doctor2" name="doctor">
+          </div>
+          <div class="form-group">
+            <label for="fieldRecord2">場記</label>
+            <input type="text" id="fieldRecord2" name="fieldRecord">
+          </div>
+          <div class="form-group">
+            <label for="recording2">錄影</label>
+            <input type="text" id="recording2" name="recording">
+          </div>
+          <div class="form-group">
+            <label for="postProd2">後製</label>
+            <input type="text" id="postProd2" name="postProd">
+          </div>
+        </div>
+
+        <div id="form-section3" class="section-form" style="display: none;">
+          <div class="form-group">
+            <label for="title3">標題</label>
+            <input type="text" id="title3" name="title" placeholder="例如: 兒科醫師聊成長" required>
+          </div>
+          <div class="form-group">
+            <label for="doctor3">醫師</label>
+            <input type="text" id="doctor3" name="doctor">
+          </div>
+          <div class="form-group">
+            <label for="recording3">錄影</label>
+            <input type="text" id="recording3" name="recording">
+          </div>
+          <div class="form-group">
+            <label for="interview3">訪問</label>
+            <input type="text" id="interview3" name="interview">
+          </div>
+          <div class="form-group">
+            <label for="postProd3">後製</label>
+            <input type="text" id="postProd3" name="postProd">
+          </div>
+        </div>
+        
+        <div id="form-section4" class="section-form" style="display: none;">
+          <div class="form-group">
+            <label for="title4">標題</label>
+            <input type="text" id="title4" name="title" placeholder="例如: 孫茂榮醫師" required>
+          </div>
+          <div class="form-group">
+            <label for="doctor4">醫師</label>
+            <input type="text" id="doctor4" name="doctor">
+          </div>
+          <div class="form-group">
+            <label for="editing4">剪輯</label>
+            <input type="text" id="editing4" name="editing">
+          </div>
+        </div>
+
+        <div id="form-section5" class="section-form" style="display: none;">
+          <div class="form-group">
+            <label for="title5">標題</label>
+            <input type="text" id="title5" name="title" placeholder="例如: 營養補給" required>
+          </div>
+          <div class="form-group">
+            <label for="doctor5">醫師</label>
+            <input type="text" id="doctor5" name="doctor">
+          </div>
+          <div class="form-group">
+            <label for="editing5">剪輯</label>
+            <input type="text" id="editing5" name="editing">
+          </div>
+        </div>
+        
+        <div class="modal-buttons">
+          <button type="button" class="cancel-btn" onclick="closeModal()">取消</button>
+          <button type="submit" class="submit-btn">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw18YydDHZvK1Lo1SgqWvc2G05wXNq80Hq_Atyl2oCqInkMg_NfgOtabAJBovEruWelvw/exec';
+
+    // 登入邏輯
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const password = document.getElementById('passwordInput').value;
+      const errorMessage = document.getElementById('errorMessage');
+    
+      try {
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ action: 'login', password: password }),
+        });
+        const result = await response.json();
+    
+        if (result.success) {
+          document.getElementById('loginContainer').style.display = 'none';
+          document.getElementById('adminContainer').style.display = 'block';
+          loadData();
+        } else {
+          errorMessage.textContent = '密碼錯誤，請重新輸入。';
+        }
+      } catch (error) {
+        console.error('登入失敗:', error);
+        errorMessage.textContent = '連線失敗，請稍後再試。';
+      }
+    });
+    
+    // 讀取資料並渲染看板
+    async function loadData() {
+      try {
+        const response = await fetch(APPS_SCRIPT_URL);
+        const data = await response.json();
+    
+        if (data.error) {
+          console.error('讀取資料失敗:', data.error);
+          return;
+        }
+    
+        // 清空所有看板
+        document.querySelectorAll('.card-container').forEach(container => container.innerHTML = '');
+    
+        // 根據 Sheets 資料渲染看板
+        for (const sheetName in data) {
+          const sectionId = getSectionIdBySheetName(sheetName);
+          const container = document.querySelector(`.card-container[data-section="${sectionId}"]`);
+          if (container) {
+            data[sheetName].forEach(item => {
+              const cardHtml = createCardHtml(item, sheetName);
+              container.innerHTML += cardHtml;
+            });
+          }
+        }
+        updateStats();
+    
+      } catch (error) {
+        console.error('讀取資料失敗:', error);
+      }
+    }
+    
+    function getSectionIdBySheetName(sheetName) {
+      const mappings = {
+        '三分鐘醫學堂': 'section1',
+        '問寶系列': 'section2',
+        '彰基診聊室': 'section3',
+        '醫師介紹': 'section4',
+        '健康補給+': 'section5'
+      };
+      return mappings[sheetName] || '';
+    }
+    
+    function getSheetNameBySectionId(sectionId) {
+      const mappings = {
+        'section1': '三分鐘醫學堂',
+        'section2': '問寶系列',
+        'section3': '彰基診聊室',
+        'section4': '醫師介紹',
+        'section5': '健康補給+'
+      };
+      return mappings[sectionId] || '';
+    }
+    
+    function createCardHtml(item, sheetName) {
+      const inProgress = item.狀態 === '執行中';
+      let personnelHtml = '';
+    
+      switch (sheetName) {
+        case '三分鐘醫學堂':
+          personnelHtml = `
+            <p>場記：${item.場記}</p>
+            <p>錄影：${item.錄影}</p>
+            <p>後製：${item.後製}</p>
+          `;
+          break;
+        case '問寶系列':
+          personnelHtml = `
+            <p><span class="highlight">科別：${item.科別}</span></p>
+            <p><span class="highlight">醫師：${item.醫師}</span></p>
+            <p>場記：${item.場記}</p>
+            <p>錄影：${item.錄影}</p>
+            <p>後製：${item.後製}</p>
+          `;
+          break;
+        case '彰基診聊室':
+          personnelHtml = `
+            <p><span class="highlight">醫師：${item.醫師}</span></p>
+            <p>錄影：${item.錄影}</p>
+            <p>訪問：${item.訪問}</p>
+            <p>後製：${item.後製}</p>
+          `;
+          break;
+        case '醫師介紹':
+          personnelHtml = `
+            <p><span class="highlight">醫師：${item.醫師}</span></p>
+            <p>剪輯：${item.剪輯}</p>
+          `;
+          break;
+        case '健康補給+':
+          personnelHtml = `
+            <p><span class="highlight">醫師：${item.醫師}</span></p>
+            <p>剪輯：${item.剪輯}</p>
+          `;
+          break;
+      }
+    
+      return `
+        <div class="card ${inProgress ? 'in-progress' : ''}" data-id="${item.ID}" draggable="true">
+          <div class="card-actions">
+            <button class="edit-btn" onclick="editCard(this)">✏️</button>
+            <button class="delete-btn" onclick="deleteCard(this)">🗑️</button>
+          </div>
+          ${inProgress ? '<div class="status-indicator">執行中</div>' : ''}
+          <h3><span class="highlight">${item.標題}</span></h3>
+          ${personnelHtml}
+        </div>
+      `;
+    }
+    
+    // 處理新增/編輯表單
+    document.getElementById('editForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const modal = document.getElementById('editModal');
+      const cardId = modal.dataset.cardId;
+      const sheetName = modal.dataset.sheetName;
+    
+      const formData = new FormData(e.target);
+      const data = {};
+      data.action = cardId ? 'edit' : 'add';
+      data.sheetName = sheetName;
+    
+      const formFields = {};
+      const formContainer = document.getElementById(`form-${getSectionIdBySheetName(sheetName)}`);
+      formContainer.querySelectorAll('input, select').forEach(field => {
+        if (field.type === 'checkbox') {
+          formFields[field.id] = field.checked;
+        } else {
+          formFields[field.id] = field.value || field.textContent;
+        }
+      });
+    
+      data.data = {
+        ID: cardId || new Date().getTime(),
+        狀態: formFields.inProgress ? '執行中' : '',
+        標題: formFields.episode1 || formFields.title2 || formFields.title3 || formFields.title4 || formFields.title5,
+        科別: formFields.department2,
+        醫師: formFields.doctor2 || formFields.doctor3 || formFields.doctor4 || formFields.doctor5,
+        場記: formFields.fieldRecord1 || formFields.fieldRecord2,
+        錄影: formFields.recording1 || formFields.recording2 || formFields.recording3,
+        後製: formFields.postProd1 || formFields.postProd2 || formFields.postProd3,
+        訪問: formFields.interview3,
+        剪輯: formFields.editing4 || formFields.editing5
+      };
+    
+      try {
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+        const result = await response.json();
+    
+        if (result.success) {
+          closeModal();
+          loadData(); // 重新載入資料以更新看板
+        } else {
+          alert('操作失敗：' + result.message);
+        }
+      } catch (error) {
+        console.error('提交失敗:', error);
+        alert('連線失敗，請稍後再試。');
+      }
+    });
+    
+    // 處理刪除
+    async function deleteCard(button) {
+      if (!confirm('確定要刪除這個項目嗎？')) return;
+    
+      const card = button.closest('.card');
+      const cardId = card.dataset.id;
+      const sectionId = card.closest('.card-container').dataset.section;
+      const sheetName = getSheetNameBySectionId(sectionId);
+    
+      try {
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ action: 'delete', sheetName: sheetName, id: cardId }),
+        });
+        const result = await response.json();
+    
+        if (result.success) {
+          card.remove();
+        } else {
+          alert('刪除失敗：' + result.message);
+        }
+      } catch (error) {
+        console.error('刪除失敗:', error);
+        alert('連線失敗，請稍後再試。');
+      }
+    }
+    
+    // 拖曳功能
+    let draggedItem = null;
+    document.addEventListener('dragstart', (e) => {
+        draggedItem = e.target;
+        setTimeout(() => e.target.classList.add('dragging'), 0);
+    });
+    
+    document.addEventListener('dragend', (e) => {
+        e.target.classList.remove('dragging');
+        draggedItem = null;
+    });
+    
+    document.querySelectorAll('.card-container').forEach(container => {
+        container.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(container, e.clientY);
+            const draggable = document.querySelector('.dragging');
+            if (afterElement == null) {
+                container.appendChild(draggable);
+            } else {
+                container.insertBefore(draggable, afterElement);
+            }
+        });
+    
+        container.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            if (draggedItem) {
+                const newContainer = e.currentTarget;
+                const newSectionId = newContainer.dataset.section;
+                const oldCardId = draggedItem.dataset.id;
+                const oldSheetName = getSheetNameBySectionId(draggedItem.closest('.card-container').dataset.section);
+                const newSheetName = getSheetNameBySectionId(newSectionId);
+                
+                if (oldSheetName !== newSheetName) {
+                    const status = draggedItem.classList.contains('in-progress') ? '執行中' : '';
+                    
+                    // 獲取所有現有的資料
+                    const allDataResponse = await fetch(APPS_SCRIPT_URL);
+                    const allData = await allDataResponse.json();
+                    
+                    // 找出被移動的項目
+                    let movedItemData = null;
+                    if (allData[oldSheetName]) {
+                        movedItemData = allData[oldSheetName].find(item => item.ID == oldCardId);
+                    }
+                    
+                    if (movedItemData) {
+                        try {
+                            // 刪除舊的項目
+                            const deleteResponse = await fetch(APPS_SCRIPT_URL, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ action: 'delete', sheetName: oldSheetName, id: oldCardId }),
+                            });
+                            const deleteResult = await deleteResponse.json();
+                            if (!deleteResult.success) {
+                                throw new Error('刪除舊項目失敗');
+                            }
+    
+                            // 新增新的項目到新工作表
+                            const addResponse = await fetch(APPS_SCRIPT_URL, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ action: 'add', sheetName: newSheetName, data: movedItemData }),
+                            });
+                            const addResult = await addResponse.json();
+                            if (!addResult.success) {
+                                throw new Error('新增項目失敗');
+                            }
+    
+                            // 更新頁面
+                            loadData();
+    
+                        } catch (error) {
+                            console.error('跨區塊移動失敗:', error);
+                            alert('跨區塊移動失敗，請重新整理。');
+                            loadData(); // 發生錯誤時重新載入以恢復狀態
+                        }
+                    }
+                }
+            }
+        });
+    });
+    
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll('.card:not(.dragging)')];
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+    
+    // 其他 Modal 相關程式碼...
+    function closeModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+    
+    function openAddModal(sectionId) {
+      document.getElementById('modalTitle').textContent = '新增項目';
+      document.getElementById('editForm').reset();
+      document.getElementById('editModal').dataset.cardId = ''; // 清除卡片ID
+      document.getElementById('editModal').dataset.sheetName = getSheetNameBySectionId(sectionId);
+      showFormFields(sectionId);
+      document.getElementById('editModal').style.display = 'block';
+    }
+    
+    function editCard(button) {
+      const card = button.closest('.card');
+      const cardId = card.dataset.id;
+      const sectionId = card.closest('.card-container').dataset.section;
+      const sheetName = getSheetNameBySectionId(sectionId);
+    
+      document.getElementById('modalTitle').textContent = '編輯項目';
+      document.getElementById('editForm').reset();
+      document.getElementById('editModal').dataset.cardId = cardId;
+      document.getElementById('editModal').dataset.sheetName = sheetName;
+      showFormFields(sectionId);
+    
+      // 從 Apps Script 讀取單筆資料並填入表單
+      fetch(APPS_SCRIPT_URL)
+        .then(response => response.json())
+        .then(data => {
+          const item = data[sheetName].find(d => d.ID == cardId);
+          if (item) {
+            document.getElementById('inProgress').checked = (item.狀態 === '執行中');
+            // 動態填入不同表單的欄位
+            if (document.getElementById('episode1')) document.getElementById('episode1').value = item.標題 || '';
+            if (document.getElementById('title2')) document.getElementById('title2').value = item.標題 || '';
+            if (document.getElementById('title3')) document.getElementById('title3').value = item.標題 || '';
+            if (document.getElementById('title4')) document.getElementById('title4').value = item.標題 || '';
+            if (document.getElementById('title5')) document.getElementById('title5').value = item.標題 || '';
+            
+            if (document.getElementById('department2')) document.getElementById('department2').value = item.科別 || '';
+            
+            if (document.getElementById('doctor2')) document.getElementById('doctor2').value = item.醫師 || '';
+            if (document.getElementById('doctor3')) document.getElementById('doctor3').value = item.醫師 || '';
+            if (document.getElementById('doctor4')) document.getElementById('doctor4').value = item.醫師 || '';
+            if (document.getElementById('doctor5')) document.getElementById('doctor5').value = item.醫師 || '';
+            
+            if (document.getElementById('fieldRecord1')) document.getElementById('fieldRecord1').value = item.場記 || '';
+            if (document.getElementById('fieldRecord2')) document.getElementById('fieldRecord2').value = item.場記 || '';
+            
+            if (document.getElementById('recording1')) document.getElementById('recording1').value = item.錄影 || '';
+            if (document.getElementById('recording2')) document.getElementById('recording2').value = item.錄影 || '';
+            if (document.getElementById('recording3')) document.getElementById('recording3').value = item.錄影 || '';
+            
+            if (document.getElementById('postProd1')) document.getElementById('postProd1').value = item.後製 || '';
+            if (document.getElementById('postProd2')) document.getElementById('postProd2').value = item.後製 || '';
+            if (document.getElementById('postProd3')) document.getElementById('postProd3').value = item.後製 || '';
+            
+            if (document.getElementById('interview3')) document.getElementById('interview3').value = item.訪問 || '';
+            
+            if (document.getElementById('editing4')) document.getElementById('editing4').value = item.剪輯 || '';
+            if (document.getElementById('editing5')) document.getElementById('editing5').value = item.剪輯 || '';
+          }
+        });
+    
+      document.getElementById('editModal').style.display = 'block';
+    }
+    
+    function showFormFields(sectionId) {
+      document.querySelectorAll('.section-form').forEach(form => form.style.display = 'none');
+      document.getElementById(`form-${sectionId}`).style.display = 'block';
+    }
+    
+    // 初始載入時隱藏管理員頁面
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('adminContainer').style.display = 'none';
+      document.getElementById('loginContainer').style.display = 'flex';
+    });
+    
+    // 隱藏統計資訊
+    document.getElementById('statsBar').style.display = 'none';
+    
+    // 前台/後台模式切換
+    document.getElementById('toggleModeBtn').addEventListener('click', () => {
+        const body = document.body;
+        const currentMode = body.classList.contains('frontend-mode') ? 'frontend' : 'admin';
+        if (currentMode === 'admin') {
+            body.classList.add('frontend-mode');
+            document.getElementById('adminContainer').style.display = 'none';
+            document.getElementById('statsBar').style.display = 'flex';
+            document.getElementById('toggleModeBtn').textContent = '切換至後台管理';
+            updateStats();
+        } else {
+            body.classList.remove('frontend-mode');
+            document.getElementById('adminContainer').style.display = 'block';
+            document.getElementById('statsBar').style.display = 'none';
+            document.getElementById('toggleModeBtn').textContent = '切換至前台展示';
+        }
+    });
+    
+    // 更新統計資訊
+    async function updateStats() {
+      try {
+        const response = await fetch(APPS_SCRIPT_URL);
+        const data = await response.json();
+    
+        let totalCount = 0;
+        let inProgressCount = 0;
+        let completedCount = 0;
+    
+        for (const sheetName in data) {
+          totalCount += data[sheetName].length;
+          inProgressCount += data[sheetName].filter(item => item.狀態 === '執行中').length;
+        }
+        completedCount = totalCount - inProgressCount;
+    
+        const animateDuration = 1000;
+        animateNumber(document.getElementById('totalCount'), 0, totalCount, animateDuration);
+        animateNumber(document.getElementById('inProgressCount'), 0, inProgressCount, animateDuration);
+        animateNumber(document.getElementById('completedCount'), 0, completedCount, animateDuration);
+      } catch (error) {
+        console.error('更新統計資訊失敗:', error);
+      }
+    }
+    
+    // 動畫計數器
+    function animateNumber(element, startNumber, targetNumber, duration) {
+      const startTime = performance.now();
+      
+      function updateNumber(timestamp) {
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        const currentNumber = Math.floor(startNumber + (targetNumber - startNumber) * progress);
+        element.textContent = currentNumber;
+        
+        if (progress < 1) {
+          requestAnimationFrame(updateNumber);
+        }
+      }
+      
+      requestAnimationFrame(updateNumber);
+    }
+
+    // 鍵盤快捷鍵
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
